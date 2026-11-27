@@ -169,7 +169,7 @@ function streamData(txns: { type: string; date: string; category: string; amount
 }
 
 function rangeLabel(r: Range): string {
-  return { '7D': 'this week', '30D': 'this month', '3M': 'in 3 months', '6M': 'in 6 months', '1Y': 'this year' }[r]
+  return { '7D': 'last 7 days', '30D': 'last 30 days', '3M': 'last 3 months', '6M': 'last 6 months', '1Y': 'last 12 months' }[r]
 }
 
 function StatCard({ label, value, tone, signed, delay }: { label: string; value: number; tone: string; signed?: boolean; delay: number }) {

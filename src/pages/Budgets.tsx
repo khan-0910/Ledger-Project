@@ -66,7 +66,7 @@ export default function Budgets() {
             <div className="bt-right">
               <div className="bt-line"><span className="faint">Spent so far</span> <Amount value={totalSpent} /></div>
               <ProgressBar pct={usePct} color="var(--accent-deep)" height={10} />
-              <div className="bt-note faint">{Math.round(usePct)}% of planned budgets used</div>
+              <div className="bt-note faint">{totalLimit > 0 ? Math.round((totalSpent / totalLimit) * 100) : 0}% of planned budgets used</div>
             </div>
           </motion.section>
 
@@ -137,7 +137,7 @@ function BudgetCard({ p, index, onEdit, onDelete }: {
       <div className="bc-head">
         <div className="bc-name">
           <div className="bc-label">{def.label}</div>
-          <Pct value={p.pct} className="bc-pct faint" />
+          <Pct value={p.limit > 0 ? (p.spent / p.limit) * 100 : 0} className="bc-pct faint" />
         </div>
         <div className="bc-actions">
           <button className="icon-btn" onClick={onEdit} aria-label={`Edit ${def.label} budget`}><Pencil size={15} /></button>

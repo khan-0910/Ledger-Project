@@ -243,9 +243,6 @@ export default function Dashboard() {
               </ul>
             </details>
           )}
-          <div className="sts-days faint">
-            {daysLeft} days left in {monthLabel(monthKey)}
-          </div>
         </motion.section>
       </section>
 

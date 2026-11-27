@@ -82,7 +82,7 @@ export function relativeDayGroup(iso: string, now: Date = new Date()): 'Today' |
 
 export function greeting(now: Date = new Date()): string {
   const h = now.getHours()
-  if (h < 5) return 'Up late?'
+  if (h < 5) return 'Still up'
   if (h < 12) return 'Good morning'
   if (h < 17) return 'Good afternoon'
   return 'Good evening'

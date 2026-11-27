@@ -143,7 +143,7 @@ export function insights(data: LedgerData): Insight[] {
 
     // Safe-to-spend hint
     const model = moneyModel(data.profile, data.txns, data.essentials ?? [])
-    const perDay = safeForRange(model, 'month')
+    const perDay = safeForRange(model, 'day')
     if (model.guiltFreeRemaining > 0 && perDay > 0) {
       out.push({
         icon: 'sun',

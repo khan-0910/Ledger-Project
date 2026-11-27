@@ -73,7 +73,7 @@ export default function Transactions() {
         <div>
           <h1 className="page-title">Transactions</h1>
           <p className="page-sub muted">
-            {pfmt(totalExpense, { signed: true })} spent · {pfmt(totalIncome, { signed: true })} income in view
+            {pfmt(totalExpense)} spent · {pfmt(totalIncome)} income in view
           </p>
         </div>
         

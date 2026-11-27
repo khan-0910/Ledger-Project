@@ -247,7 +247,7 @@ function Tide({ className = '' }: { className?: string }) {
     return () => mm.revert()
   }, { scope: root })
   return (
-    <div className={`tide ${className}`} ref={root} aria-hidden="true">
+    <div className={`sea ${className}`} ref={root} aria-hidden="true">
       <svg viewBox={`0 0 ${WAVE_W} 200`} preserveAspectRatio="none">
         {WAVES.map((w) => (
           <g key={w.cls} className={`wave ${w.cls}`}>
@@ -256,6 +256,83 @@ function Tide({ className = '' }: { className?: string }) {
         ))}
       </svg>
     </div>
+  )
+}
+
+/* ============================================================
+   OPENING — the wordmark splits. A hairline between LED and GER
+   opens into a slit, a circle, then a wide window onto a night
+   valley, pushing the halves apart. Nav drops, the bottom bar rises.
+   ============================================================ */
+
+const VALLEY = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260407_043131_ebe2f0b5-9acc-4a4f-b2c1-7297f1a3beb9.mp4'
+
+function Opening({ onDemo }: { onDemo: () => void }) {
+  const root = useRef<HTMLElement>(null)
+  const video = useRef<HTMLVideoElement>(null)
+
+  useGSAP(() => {
+    const mm = gsap.matchMedia()
+    mm.add({ motion: MOTION, phone: '(max-width: 720px)' }, (c) => {
+      const { motion, phone } = c.conditions as { motion: boolean; phone: boolean }
+      const q = gsap.utils.selector(root)
+      if (!motion) {
+        video.current?.pause()
+        return
+      }
+      const pill = q('.op-pill')[0] as HTMLElement
+      const full = phone ? pill.offsetHeight : pill.offsetWidth
+      const prop = phone ? 'height' : 'width'
+      const fs = parseFloat(getComputedStyle(root.current!).getPropertyValue('--fs')) || 120
+      const tl = gsap.timeline({ delay: 0.25, defaults: { ease: 'power3.inOut' } })
+      tl.set(q('.op-line'), { autoAlpha: 1 })
+        .set(pill, { [prop]: 2, clipPath: phone ? 'inset(0 50%)' : 'inset(50% 0)' })
+        .set(q('.op-gap'), { gap: phone ? 6 : 8 })
+        .to(pill, { clipPath: 'inset(0% 0%)', duration: 0.35, ease: 'power2.out' })
+        .to(q('.op-line'), { autoAlpha: 0, duration: 0.3 }, 0.45)
+        .to(pill, { [prop]: fs * 0.16, duration: 0.35 }, 0.3)
+        .to(pill, { [prop]: phone ? full * 0.55 : fs * 0.9, duration: 0.55 }, 0.65)
+        .to(pill, { [prop]: full, duration: 0.8, ease: 'expo.out', clearProps: prop }, 1.2)
+        .to(q('.op-gap'), { gap: phone ? 14 : fs * 0.09, duration: 1.4, clearProps: 'gap' }, 0.6)
+        .from(q('.op-bar > *'), { y: 40, autoAlpha: 0, duration: 0.9, stagger: 0.08, ease: 'expo.out' }, 1.25)
+        .from(q('.op-rule'), { scaleX: 0, duration: 1.1, ease: 'expo.out' }, 1.3)
+        .from(q('.op-chip'), { y: 10, autoAlpha: 0, duration: 0.6, ease: 'expo.out' }, 1.7)
+
+      // Scrolling away: the window keeps growing and the word drifts apart.
+      gsap.to(q('.op-led'), { xPercent: phone ? 0 : -18, yPercent: phone ? -30 : 0, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } })
+      gsap.to(q('.op-ger'), { xPercent: phone ? 0 : 18, yPercent: phone ? 30 : 0, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } })
+      gsap.to(q('.op-pill video'), { scale: 1.15, ease: 'none', scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true } })
+    })
+    return () => mm.revert()
+  }, { scope: root })
+
+  return (
+    <section className="op" ref={root} aria-label="Ledger">
+      <h1 className="op-word">
+        <span className="sr-only">Ledger — spend without the guilt</span>
+        <span className="op-gap" aria-hidden="true">
+          <span className="op-led">LED</span>
+          <span className="op-pill">
+            <video ref={video} src={VALLEY} autoPlay muted loop playsInline preload="auto" onLoadedData={(e) => e.currentTarget.classList.add('on')} />
+            <span className="op-line" />
+            <span className="op-chip"><i />₹156 safe to spend today</span>
+          </span>
+          <span className="op-ger">GER</span>
+        </span>
+      </h1>
+
+      <div className="op-bar">
+        <p className="op-copy">
+          <b className="op-drop">S</b>pend without the guilt. Ledger keeps your savings out of reach,
+          shows what's yours to spend, and turns it into one number for today.
+        </p>
+        <span className="op-rule" aria-hidden="true" />
+        <div className="op-ctas">
+          <button type="button" className="lx-btn lx-btn-line" onClick={onDemo}>Try the demo</button>
+          <Link to="/signup" className="lx-btn lx-btn-coral">Start free</Link>
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -272,7 +349,7 @@ function Hero({ onDemo }: { onDemo: () => void }) {
   useLive(root, 'h-live', (q, desk) => {
     const title = q('.h-title')[0]
     const split = SplitText.create(title, { type: 'lines,words', mask: 'lines', linesClass: 'rise-line' })
-    const intro = gsap.timeline({ defaults: { ease: 'expo.out' } })
+    const intro = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: root.current, start: 'top 75%', once: true } })
     intro
       .from(q('.h-pill'), { y: 16, autoAlpha: 0, duration: 0.9 })
       .from(split.words, { yPercent: 115, duration: 1.3, stagger: 0.07 }, 0.1)
@@ -301,18 +378,17 @@ function Hero({ onDemo }: { onDemo: () => void }) {
   })
 
   return (
-    <section className="h-stage" ref={root} aria-label="Ledger">
+    <section className="h-stage" id="how" ref={root} aria-label="Safe to spend">
       <div className="h-copy">
-        <p className="h-pill">Free for students · no bank login</p>
-        <h1 className="h-title">Spend without <span className="coral">the guilt</span></h1>
+        <p className="h-pill">One number a day</p>
+        <h2 className="h-title">Know what's <span className="coral">safe to spend</span></h2>
         <div className="h-lead">
           <p className="h-sub">
             Ledger splits your balance into savings you don't touch and money you can spend freely,
             then tells you what's safe to spend today.
           </p>
           <div className="h-ctas">
-            <Link to="/signup" className="lx-btn lx-btn-coral">Get started</Link>
-            <button type="button" className="lx-btn lx-btn-line" onClick={onDemo}>Try the demo</button>
+            <button type="button" className="lx-btn lx-btn-line" onClick={onDemo}>Open the demo</button>
           </div>
         </div>
         <ol className="h-notes" aria-hidden="true">
@@ -332,7 +408,7 @@ function Hero({ onDemo }: { onDemo: () => void }) {
           <Phone><PhoneDash /></Phone>
         </div>
       </div>
-      <Tide className="h-tide" />
+      <Tide className="h-sea" />
     </section>
   )
 }
@@ -427,50 +503,6 @@ function Statement() {
    JARS — one balance, three jars
    ============================================================ */
 
-const CHIPS = [
-  ['Mess lunch', 'a'], ['Metro', 'b'], ['Rent', 'c'], ['Books', 'd'], ['Netflix', 'e'], ['Chai', 'f'], ['Laptop fund', 'g'], ['Blinkit', 'h'],
-]
-
-function Jars() {
-  const root = useRef<HTMLElement>(null)
-  const [on, setOn] = useState(false)
-  useLive(root, 'jar-live', (q) => {
-    q('.jar-chip').forEach((c, i) => {
-      gsap.to(c, { y: -(60 + (i % 4) * 50), ease: 'none', scrollTrigger: { trigger: root.current, start: 'top bottom', end: 'bottom top', scrub: true } })
-    })
-    gsap.from(q('.jar-seg'), {
-      width: 0, duration: 1.4, ease: 'expo.out', stagger: 0.15,
-      scrollTrigger: { trigger: q('.jar-card')[0], start: 'top 75%', once: true, onEnter: () => setOn(true) },
-    })
-  })
-  const save = useCountUp(10000, on, 1400)
-  const ess = useCountUp(8130, on, 1400)
-  const free = useCountUp(6720, on, 1400)
-  return (
-    <section className="jar" id="how" ref={root}>
-      {CHIPS.map(([t, k]) => <span key={t} className={`jar-chip c-${k}`} aria-hidden="true">{t}</span>)}
-      <p className="lx-kicker">How it works</p>
-      <Rise className="lx-h2">One balance. <span className="coral">Three jars.</span></Rise>
-      <p className="lx-lede">Tell Ledger what you have. It sets aside what you must not touch, keeps what's already promised, and shows the rest as yours to spend.</p>
-      <div className="jar-card lx-card">
-        <div className="jar-top">
-          <span className="lc-k">Total balance</span>
-          <b className="jar-total">₹24,850</b>
-        </div>
-        <div className="jar-bar">
-          <span className="jar-seg s1" style={{ width: '40.2%' }} />
-          <span className="jar-seg s2" style={{ width: '32.7%' }} />
-          <span className="jar-seg s3" style={{ width: '27.1%' }} />
-        </div>
-        <div className="jar-legend">
-          <div><i className="s1" /><span>Strict savings</span><b>{rs(on ? save : 10000)}</b><em>Not for spending</em></div>
-          <div><i className="s2" /><span>Essentials</span><b>{rs(on ? ess : 8130)}</b><em>Rent, metro, mess</em></div>
-          <div><i className="s3" /><span>Guilt-free</span><b>{rs(on ? free : 6720)}</b><em>Spend it on anything</em></div>
-        </div>
-      </div>
-    </section>
-  )
-}
 
 /* ============================================================
    FEATURES — bento of small working views
@@ -805,46 +837,6 @@ function Steps() {
    MORE — horizontal shelf
    ============================================================ */
 
-const MORE = [
-  ['Protected balance', 'Keep a minimum in your account that safe-to-spend never touches.'],
-  ['Essentials first', 'Plan rent, metro and mess fees so they come out before guilt-free money.'],
-  ['Export to CSV', 'Download every transaction from Settings whenever you want.'],
-  ['Notes on anything', 'Leave a note on an expense so future you remembers why.'],
-  ['Any phone, any laptop', 'It runs in the browser, so there is nothing to install.'],
-  ['Leave whenever', 'Delete your account from Settings and your data goes with it.'],
-]
-
-function More() {
-  const shelf = useRef<HTMLDivElement>(null)
-  const root = useRef<HTMLElement>(null)
-  const nudge = (dir: number) => shelf.current?.scrollBy({ left: dir * Math.min(420, shelf.current.clientWidth * 0.8), behavior: 'smooth' })
-  useLive(root, 'mo-live', (q) => {
-    gsap.from(q('.mo-card'), { x: 120, autoAlpha: 0, duration: 1.2, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: q('.mo-shelf')[0], start: 'top 85%', once: true } })
-  })
-  return (
-    <section className="mo" ref={root}>
-      <div className="mo-head">
-        <div>
-          <Rise className="lx-h2">That's not all</Rise>
-          <p className="lx-lede">The small things that make it feel finished.</p>
-        </div>
-        <div className="mo-arrows">
-          <button type="button" aria-label="Previous" onClick={() => nudge(-1)}>←</button>
-          <button type="button" aria-label="Next" onClick={() => nudge(1)}>→</button>
-        </div>
-      </div>
-      <div className="mo-shelf" ref={shelf} data-lenis-prevent-wheel="">
-        {MORE.map(([t, p], i) => (
-          <article key={t} className="mo-card lx-card">
-            <span className="mo-n">{String(i + 1).padStart(2, '0')}</span>
-            <h3>{t}</h3>
-            <p>{p}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  )
-}
 
 /* ============================================================
    CLOSING + FOOTER
@@ -853,13 +845,19 @@ function More() {
 function Closing({ onDemo }: { onDemo: () => void }) {
   return (
     <section className="cl">
-      <Rise className="lx-h1">Start with <span className="coral">what you have</span></Rise>
+      <h2 className="lx-h1 cl-title">
+        Start with
+        <span className="cl-pill" aria-hidden="true">
+          <video src={VALLEY} autoPlay muted loop playsInline preload="none" />
+        </span>
+        <span className="coral">what you have</span>
+      </h2>
       <p className="lx-lede">Free for students. No card, no bank login.</p>
       <div className="h-ctas">
         <Link to="/signup" className="lx-btn lx-btn-coral">Get started</Link>
         <button type="button" className="lx-btn lx-btn-line" onClick={onDemo}>Try the demo</button>
       </div>
-      <Tide className="cl-tide" />
+      <Tide className="cl-sea" />
     </section>
   )
 }
@@ -899,17 +897,17 @@ export default function Landing() {
 
   return (
     <div className="lx">
+      <div className="grain" aria-hidden="true" />
       <Nav onDemo={runDemo} />
       <main>
+        <Opening onDemo={runDemo} />
         <Hero onDemo={runDemo} />
         <Receipt />
         <Statement />
-        <Jars />
         <Features />
         <Search />
         <Charts />
         <Steps />
-        <More />
         <Closing onDemo={runDemo} />
       </main>
       <Footer onDemo={runDemo} />
